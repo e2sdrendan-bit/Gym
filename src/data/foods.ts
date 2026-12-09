@@ -94,6 +94,63 @@ export const FOODS: Food[] = [
   f('eau_petillante', 'Eau pétillante', 'boissons', [0, 0, 0, 0, 0], [355, '1 canette'], [4260, '12 canettes', 6]),
 ];
 
+
+/** Nutriments détaillés pour 100 g : sucres, sat., trans (g) ; cholestérol, sodium, K, Ca, Fe, Mg, vit. C (mg) ; vit. D (µg). FCÉN / USDA, arrondis. */
+const MICROS: Record<string, [number, number, number, number, number, number, number, number, number, number, number]> = {
+  poulet_poitrine: [0, 1.0, 0, 85, 74, 256, 15, 1.0, 29, 0, 0.1],
+  poulet_cuisse: [0, 3.0, 0.1, 130, 95, 240, 12, 1.2, 23, 0, 0.2],
+  boeuf_hache: [0, 6.2, 0.9, 90, 75, 320, 20, 2.6, 21, 0, 0.1],
+  dinde_hachee: [0, 2.7, 0.1, 100, 85, 290, 25, 1.4, 27, 0, 0.3],
+  porc_longe: [0, 2.5, 0, 80, 55, 390, 20, 0.9, 28, 0, 0.6],
+  thon_conserve: [0, 0.2, 0, 35, 250, 240, 12, 1.3, 27, 0, 1.2],
+  saumon: [0, 2.5, 0, 60, 60, 380, 12, 0.5, 30, 0, 11],
+  oeuf: [0.4, 3.1, 0, 370, 140, 140, 56, 1.8, 12, 0, 2.0],
+  jambon: [1.5, 1.2, 0, 50, 1100, 290, 8, 0.8, 20, 0, 0.5],
+  lait: [5.0, 1.2, 0.1, 8, 45, 150, 120, 0.03, 11, 0, 1.0],
+  yogourt_grec: [3.6, 1.0, 0, 5, 36, 140, 110, 0.1, 11, 0, 0],
+  fromage_cheddar: [0.5, 19, 1.0, 100, 650, 75, 710, 0.2, 27, 0, 0.6],
+  cottage: [3.5, 1.4, 0, 12, 360, 100, 80, 0.1, 8, 0, 0],
+  lait_choco: [10, 0.6, 0, 5, 60, 170, 120, 0.3, 14, 0, 1.0],
+  pain_ble: [5, 0.6, 0, 0, 450, 250, 150, 2.5, 75, 0, 0],
+  tortilla: [3, 3, 0, 0, 600, 120, 120, 3.0, 20, 0, 0],
+  bagel: [6, 0.3, 0, 0, 450, 100, 20, 3.5, 25, 0, 0],
+  riz: [0, 0.1, 0, 0, 1, 35, 10, 0.2, 12, 0, 0],
+  pates: [0.6, 0.2, 0, 0, 1, 45, 7, 0.5, 18, 0, 0],
+  avoine: [1, 1.2, 0, 0, 5, 360, 50, 4.5, 140, 0, 0],
+  beurre_arachide: [6, 8, 0, 0, 10, 650, 45, 1.8, 170, 0, 0],
+  haricots_noirs: [0.3, 0.1, 0, 0, 240, 360, 35, 2.0, 50, 0, 0],
+  lentilles: [1.5, 0.1, 0, 0, 230, 300, 20, 2.8, 30, 1, 0],
+  sauce_tomate: [6, 0.2, 0, 0, 420, 330, 20, 0.8, 18, 5, 0],
+  huile_olive: [0, 14, 0, 0, 2, 1, 1, 0.6, 0, 0, 0],
+  amandes: [4.4, 3.8, 0, 0, 1, 730, 270, 3.7, 270, 0, 0],
+  patate_douce: [6.5, 0, 0, 0, 36, 475, 38, 0.7, 27, 20, 0],
+  pomme_terre: [0.9, 0, 0, 0, 5, 380, 5, 0.3, 22, 13, 0],
+  whey: [5, 3, 0, 150, 200, 500, 400, 1.0, 100, 0, 0],
+  barre_granola: [25, 3, 0, 0, 280, 250, 50, 2.5, 70, 0, 0],
+  banane: [12, 0.1, 0, 0, 1, 360, 5, 0.3, 27, 9, 0],
+  pomme: [10, 0, 0, 0, 1, 107, 6, 0.1, 5, 5, 0],
+  orange: [9, 0, 0, 0, 0, 180, 40, 0.1, 10, 53, 0],
+  petits_fruits_surg: [7, 0, 0, 0, 1, 80, 10, 0.3, 8, 10, 0],
+  brocoli: [1.7, 0, 0, 0, 33, 316, 47, 0.7, 21, 89, 0],
+  carotte: [4.7, 0, 0, 0, 69, 320, 33, 0.3, 12, 6, 0],
+  legumes_surg: [3.5, 0.1, 0, 0, 50, 200, 30, 0.8, 20, 10, 0],
+  epinards: [0.4, 0.1, 0, 0, 79, 558, 99, 2.7, 79, 28, 0],
+  poivron: [4, 0, 0, 0, 3, 210, 10, 0.4, 12, 128, 0],
+  tomate: [2.6, 0, 0, 0, 5, 237, 10, 0.3, 11, 14, 0],
+  avocat: [0.7, 2.1, 0, 0, 7, 485, 12, 0.6, 29, 10, 0],
+  pepsi: [11, 0, 0, 0, 4, 2, 2, 0.1, 0, 0, 0],
+  cola_diete: [0, 0, 0, 0, 12, 10, 1, 0, 0, 0, 0],
+  jus_orange: [8.5, 0, 0, 0, 1, 200, 11, 0.2, 11, 50, 0],
+  eau_petillante: [0, 0, 0, 0, 5, 0, 5, 0, 1, 0, 0],
+};
+
+for (const food of FOODS) {
+  const m = MICROS[food.id];
+  if (!m) continue;
+  const [sugar, satFat, transFat, cholesterol, sodium, potassium, calcium, iron, magnesium, vitC, vitD] = m;
+  Object.assign(food.per100, { sugar, satFat, transFat, cholesterol, sodium, potassium, calcium, iron, magnesium, vitC, vitD });
+}
+
 export const FOOD_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((x) => [x.id, x]));
 
 /** Exclut tout aliment dont le nom contient une allergie déclarée (texte libre, séparé par des virgules). */

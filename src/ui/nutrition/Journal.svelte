@@ -8,8 +8,9 @@
   import DayTotals from './DayTotals.svelte';
   import AddFood from './AddFood.svelte';
   import MacroFields from './MacroFields.svelte';
+  import NutrientDetail from './NutrientDetail.svelte';
 
-  let { targets }: { targets: Targets | null } = $props();
+  let { targets, age }: { targets: Targets | null; age: number | null } = $props();
 
   let date = $state(today());
   let entries = $state<FoodLogEntry[]>([]);
@@ -58,6 +59,7 @@
 </div>
 
 <DayTotals {total} {targets} />
+{#if entries.length}<NutrientDetail {total} {entries} {age} kcalRef={targets ? (targets.kcalLow + targets.kcalHigh) / 2 : 0} />{/if}
 {#each feedback as f}<div class="small muted">{f}</div>{/each}
 
 <button class="btn primary block" onclick={() => (adding = true)}>+ Ajouter ce que j’ai mangé</button>

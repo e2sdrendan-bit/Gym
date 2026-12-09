@@ -35,6 +35,15 @@ export function parseOff(p: Record<string, unknown>): OffProduct {
     fat: v('fat_100g') ?? 0,
     fiber: v('fiber_100g') ?? 0,
   };
+  // Open Food Facts stocke les minéraux en grammes : conversion en mg (µg pour la vitamine D).
+  const g = (k: string, f = 1) => (v(k) !== undefined ? Math.round(v(k)! * f * 100) / 100 : undefined);
+  const micro = {
+    sugar: g('sugars_100g'), satFat: g('saturated-fat_100g'), transFat: g('trans-fat_100g'),
+    cholesterol: g('cholesterol_100g', 1000), sodium: g('sodium_100g', 1000), potassium: g('potassium_100g', 1000),
+    calcium: g('calcium_100g', 1000), iron: g('iron_100g', 1000), magnesium: g('magnesium_100g', 1000),
+    vitC: g('vitamin-c_100g', 1000), vitD: g('vitamin-d_100g', 1e6),
+  };
+  for (const [k, val] of Object.entries(micro)) if (val !== undefined) (per100 as unknown as Record<string, number>)[k] = val;
   const name = String(p.product_name_fr || p.product_name || 'Produit sans nom') + (p.brands ? ` (${String(p.brands).split(',')[0]})` : '');
   const sq = Number(p.serving_quantity);
   return { name, per100, servingG: Number.isFinite(sq) && sq > 0 ? sq : undefined, complete: kcal !== undefined && v('proteins_100g') !== undefined };

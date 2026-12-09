@@ -34,3 +34,9 @@ Une version n'est « terminée » que lorsque toutes les cases sont cochées sur
 - [ ] Photo de progrès prise avec la caméra avant ; toujours là après fermeture forcée de l'app.
 - [ ] « Exporter » les photos vers Photos ou Fichiers.
 - [ ] Bilans : semaine et 4 semaines lisibles, conseils cohérents.
+
+### Nutrition détaillée et audit (0.5)
+
+- [ ] Journal → « Détail : sucres, sodium, potassium… » : valeurs plausibles pour une journée normale.
+- [ ] Étiquette avec potassium, calcium et fer : valeurs lues dans « Sucres, sodium, potassium et plus ».
+- [ ] Mode avion : l'app s'ouvre, le journal fonctionne.

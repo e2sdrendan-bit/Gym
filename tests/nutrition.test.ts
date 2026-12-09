@@ -182,3 +182,51 @@ describe('épicerie réaliste', () => {
     }
   });
 });
+
+describe('nutriments détaillés', () => {
+  it('chaque aliment de la base a tous les nutriments détaillés', async () => {
+    const { MICRO_KEYS } = await import('../src/core/nutrition');
+    for (const f of FOODS) for (const k of MICRO_KEYS) expect(f.per100[k], `${f.id}.${k}`).toBeTypeOf('number');
+  });
+  it('étiquette : saturés, trans, cholestérol, sodium, potassium, calcium, fer', () => {
+    const v = parseLabel(`Valeur nutritive / Nutrition Facts
+Pour 1 tasse (250 mL) / Per 1 cup (250 mL)
+Calories 130
+Lipides / Fat 5 g
+saturés / Saturated 3 g
++ trans / Trans 0,2 g
+Glucides / Carbohydrate 12 g
+Fibres / Fibre 0 g
+Sucres / Sugars 12 g
+Protéines / Protein 9 g
+Cholestérol / Cholesterol 20 mg
+Sodium 120 mg
+Potassium 380 mg
+Calcium 300 mg
+Fer / Iron 0,1 mg`);
+    expect(v.satFat).toBe(3);
+    expect(v.transFat).toBe(0.2);
+    expect(v.cholesterol).toBe(20);
+    expect(v.sodium).toBe(120);
+    expect(v.potassium).toBe(380);
+    expect(v.calcium).toBe(300);
+    expect(v.iron).toBe(0.1);
+    expect(v.fat).toBe(5);
+  });
+  it('addition : un nutriment inconnu ne devient pas 0 partout', async () => {
+    const { addMacros, ZERO } = await import('../src/core/nutrition');
+    const a = addMacros(ZERO, { kcal: 100, protein: 1, carbs: 1, fat: 1, fiber: 0, sodium: 200 });
+    expect(a.sodium).toBe(200);
+    expect(a.potassium).toBeUndefined();
+  });
+  it('repères selon l’âge (14–18 ans vs 19+)', async () => {
+    const { microRefs } = await import('../src/core/nutrition');
+    expect(microRefs(18, 2800).calcium.value).toBe(1300);
+    expect(microRefs(19, 2800).calcium.value).toBe(1000);
+    expect(microRefs(18, 2800).sodium.kind).toBe('limite');
+  });
+  it('une canette de cola ≈ 39 g de sucre', () => {
+    const cola = FOODS.find((f) => f.id === 'pepsi')!;
+    expect(Math.round((cola.per100.sugar! * cola.portion.g) / 100)).toBe(39);
+  });
+});

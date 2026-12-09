@@ -28,6 +28,11 @@ test('journal : recherche, favori, réajout rapide', async ({ page }) => {
   await page.getByRole('button', { name: /Ajouter ce que j/ }).click();
   await page.getByRole('button', { name: /★ Banane/ }).click();
   await expect(page.locator('.card', { hasText: 'Banane' })).toHaveCount(2);
+  await page.getByText('Détail : sucres, sodium').click();
+  await expect(page.locator('button', { hasText: 'Potassium' })).toContainText('864'); // 2 × 120 g × 360 mg/100 g
+  await page.locator('button', { hasText: 'Sodium' }).click();
+  await expect(page.getByText(/Apport à ne pas dépasser/)).toBeVisible();
+  await page.screenshot({ path: 'e2e/out/15-detail.png', fullPage: true });
   await page.screenshot({ path: 'e2e/out/10-journal.png' });
   expect(errors).toEqual([]);
 });

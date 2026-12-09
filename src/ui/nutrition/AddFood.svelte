@@ -3,9 +3,10 @@
   import * as nrepo from '../../db/nutritionRepo';
   import { getKV, setKV } from '../../db/repo';
   import type { FoodLogEntry, FoodSource } from '../../db/schema';
-  import { parseLabel, atwaterGap, estimatePlate, PLATES, SIZE_FACTOR, scaleMacros, roundMacros, type Macros, type PlateKind, type PlateSize } from '../../core/nutrition';
+  import { parseLabel, atwaterGap, estimatePlate, PLATES, SIZE_FACTOR, scaleMacros, roundMacros, addMacros, ZERO, MICRO_KEYS, type Macros, type PlateKind, type PlateSize } from '../../core/nutrition';
   import { allergyTerms, isAllowed, type Food } from '../../data/foods';
   import MacroFields from './MacroFields.svelte';
+  import MicroLine from './MicroLine.svelte';
 
   let { date, onclose }: { date: string; onclose: () => void } = $props();
 
@@ -101,7 +102,9 @@
         geminiConsent = true;
       }
       const { loadImage, toCanvas, canvasToJpegBase64 } = await import('../../lib/image');
-      const { analyzeMeal } = await import('../../lib/gemini');
+      const gem = await import('../../lib/gemini');
+      const { analyzeMeal } = gem;
+      itemToMacros = gem.itemToMacros;
       const img = await loadImage(photoFile);
       const b64 = canvasToJpegBase64(toCanvas(img, 1024), 0.8);
       const preferred = await getKV<string>('geminiModel');
@@ -120,17 +123,11 @@
     }
   }
 
+  let itemToMacros: typeof import('../../lib/gemini').itemToMacros | null = $state(null);
   const aiTotal = $derived.by((): Macros => {
-    if (!ai) return { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
-    return roundMacros(
-      ai.items.reduce(
-        (acc, it, idx) => {
-          const k = it.grams > 0 ? aiGrams[idx] / it.grams : 0;
-          return { kcal: acc.kcal + it.kcal * k, protein: acc.protein + it.protein * k, carbs: acc.carbs + it.carbs * k, fat: acc.fat + it.fat * k, fiber: acc.fiber + it.fiber * k };
-        },
-        { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
-      ),
-    );
+    if (!ai || !itemToMacros) return { ...ZERO };
+    const f = itemToMacros;
+    return roundMacros(ai.items.reduce((acc, it, idx) => addMacros(acc, f(it, Number(aiGrams[idx]) || 0)), ZERO));
   });
 
   function useAi() {
@@ -162,6 +159,7 @@
       label = parseLabel(labelText);
       labelServing = label.servingG ?? 100;
       labelPer = { kcal: label.kcal, protein: label.protein, carbs: label.carbs, fat: label.fat, fiber: label.fiber };
+      for (const k of MICRO_KEYS) if (label[k] !== undefined) labelPer[k] = label[k];
       if (label.found < 3) err = 'Lecture partielle : vérifie et complète les valeurs à partir de l’étiquette.';
     } catch {
       err = 'Lecture impossible. Entre les valeurs de l’étiquette à la main.';
@@ -310,6 +308,7 @@
       {/each}
       <hr />
       <div class="between"><b>{aiTotal.kcal} kcal</b><span class="small muted">P {aiTotal.protein} · G {aiTotal.carbs} · L {aiTotal.fat} g</span></div>
+      <MicroLine m={aiTotal} />
       {#if ai.note}<div class="small muted">{ai.note}</div>{/if}
       <div class="small muted">Estimation. Corrige les grammes si tu sais mieux : le total suit.</div>
     </div>
@@ -379,7 +378,7 @@
   {#if draft.per100 && !editValues}
     <label class="stack" style="gap: 4px"><span class="small muted">Quantité (g ou mL)</span><input type="number" inputmode="decimal" bind:value={draft.grams} /></label>
     {@const m = computed(draft)}
-    <div class="card"><div class="between"><b>{m.kcal} kcal</b><span class="small muted">P {m.protein} · G {m.carbs} · L {m.fat} · F {m.fiber} g</span></div></div>
+    <div class="card"><div class="between"><b>{m.kcal} kcal</b><span class="small muted">P {m.protein} · G {m.carbs} · L {m.fat} · F {m.fiber} g</span></div><MicroLine {m} /></div>
     <button class="link" onclick={() => { draft!.macros = computed(draft!); editValues = true; }}>Modifier les valeurs</button>
   {:else}
     <MacroFields bind:m={draft.macros} />

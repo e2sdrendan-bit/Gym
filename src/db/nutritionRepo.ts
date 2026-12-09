@@ -1,6 +1,6 @@
 import { db } from './repo';
 import type { CustomFood, FoodLogEntry } from './schema';
-import type { Macros } from '../core/nutrition';
+import { MICRO_KEYS, addMacros, ZERO, type Macros } from '../core/nutrition';
 import type { WeekPlan } from '../core/planner';
 import { FOOD_BY_ID, FOODS, type Food } from '../data/foods';
 
@@ -8,7 +8,13 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 
 export function cleanMacros(m: Macros): Macros {
   const c = (x: number, max: number) => (Number.isFinite(x) ? Math.min(Math.max(0, r1(x)), max) : 0);
-  return { kcal: Math.round(c(m.kcal, 20000)), protein: c(m.protein, 2000), carbs: c(m.carbs, 5000), fat: c(m.fat, 2000), fiber: c(m.fiber, 500) };
+  const out: Macros = { kcal: Math.round(c(m.kcal, 20000)), protein: c(m.protein, 2000), carbs: c(m.carbs, 5000), fat: c(m.fat, 2000), fiber: c(m.fiber, 500) };
+  for (const k of MICRO_KEYS) {
+    const v = m[k];
+    if (v === undefined || v === null || (v as unknown) === '' || !Number.isFinite(Number(v))) continue;
+    out[k] = c(Number(v), 100000);
+  }
+  return out;
 }
 
 // ---------- journal ----------
@@ -65,8 +71,7 @@ export async function dailyTotals(from: string, to: string): Promise<Map<string,
   const rows = await db.foodLog.where('date').between(from, to, true, true).toArray();
   const out = new Map<string, Macros>();
   for (const r of rows) {
-    const m = out.get(r.date) ?? { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
-    out.set(r.date, { kcal: m.kcal + r.macros.kcal, protein: m.protein + r.macros.protein, carbs: m.carbs + r.macros.carbs, fat: m.fat + r.macros.fat, fiber: m.fiber + r.macros.fiber });
+    out.set(r.date, addMacros(out.get(r.date) ?? ZERO, r.macros));
   }
   return out;
 }

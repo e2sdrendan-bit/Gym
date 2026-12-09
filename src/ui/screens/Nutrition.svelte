@@ -26,7 +26,7 @@
   </div>
 
   {#if sub === 'journal'}
-    <Journal {targets} />
+    <Journal {targets} {age} />
   {:else if sub === 'repas'}
     <Planner {targets} bind:weekStart />
   {:else if sub === 'epicerie'}

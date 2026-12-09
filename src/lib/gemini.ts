@@ -18,6 +18,13 @@ const itemSchema = z.object({
   carbs: z.coerce.number().min(0).max(800),
   fat: z.coerce.number().min(0).max(400),
   fiber: z.coerce.number().min(0).max(150).default(0),
+  sugar: z.coerce.number().min(0).max(500).optional().catch(undefined),
+  sat_fat: z.coerce.number().min(0).max(300).optional().catch(undefined),
+  sodium_mg: z.coerce.number().min(0).max(20000).optional().catch(undefined),
+  potassium_mg: z.coerce.number().min(0).max(20000).optional().catch(undefined),
+  calcium_mg: z.coerce.number().min(0).max(10000).optional().catch(undefined),
+  iron_mg: z.coerce.number().min(0).max(200).optional().catch(undefined),
+  vit_c_mg: z.coerce.number().min(0).max(5000).optional().catch(undefined),
 });
 
 export const mealSchema = z.object({
@@ -32,12 +39,12 @@ export type MealEstimate = z.infer<typeof mealSchema>;
 
 const PROMPT = `Tu es un nutritionniste. Analyse la photo de ce repas.
 Identifie chaque aliment visible et estime sa quantité en grammes d'après la taille de l'assiette, des ustensiles et des emballages.
-Donne pour chaque aliment : calories (kcal), protéines, glucides, lipides, fibres (g), pour la quantité estimée.
+Donne pour chaque aliment, pour la quantité estimée : calories (kcal), protéines, glucides, lipides, fibres, sucres, gras saturés (g), sodium, potassium, calcium, fer, vitamine C (mg).
 Si un emballage ou une étiquette nutritionnelle est visible, utilise ses valeurs.
 Sois réaliste, ne sous-estime pas les huiles, sauces et fritures. Noms en français.
 Si la photo ne montre pas de nourriture, mets is_food à false et items à [].
 Réponds UNIQUEMENT avec ce JSON :
-{"is_food": true, "dish": "nom court du repas", "items": [{"name": "", "grams": 0, "kcal": 0, "protein": 0, "carbs": 0, "fat": 0, "fiber": 0}], "confidence": "basse|moyenne|haute", "note": "une phrase : ce qui est incertain"}`;
+{"is_food": true, "dish": "nom court du repas", "items": [{"name": "", "grams": 0, "kcal": 0, "protein": 0, "carbs": 0, "fat": 0, "fiber": 0, "sugar": 0, "sat_fat": 0, "sodium_mg": 0, "potassium_mg": 0, "calcium_mg": 0, "iron_mg": 0, "vit_c_mg": 0}], "confidence": "basse|moyenne|haute", "note": "une phrase : ce qui est incertain"}`;
 
 export class GeminiError extends Error {
   constructor(message: string, public kind: 'cle' | 'quota' | 'reseau' | 'modele' | 'reponse') {
@@ -118,4 +125,13 @@ export async function analyzeMeal(key: string, jpegBase64: string, preferred?: s
     return { estimate: parsed.data, model };
   }
   throw new GeminiError('Aucun modèle Gemini compatible trouvé pour cette clé.', 'modele');
+}
+
+/** Convertit un aliment estimé par Gemini, ajusté à `grams`, en valeurs de l'app. */
+export function itemToMacros(it: MealEstimate['items'][number], grams: number): import('../core/nutrition').Macros {
+  const k = it.grams > 0 ? grams / it.grams : 0;
+  const m: import('../core/nutrition').Macros = { kcal: it.kcal * k, protein: it.protein * k, carbs: it.carbs * k, fat: it.fat * k, fiber: it.fiber * k };
+  const map = { sugar: it.sugar, satFat: it.sat_fat, sodium: it.sodium_mg, potassium: it.potassium_mg, calcium: it.calcium_mg, iron: it.iron_mg, vitC: it.vit_c_mg } as const;
+  for (const [key, v] of Object.entries(map)) if (v !== undefined) (m as unknown as Record<string, number>)[key] = v * k;
+  return m;
 }

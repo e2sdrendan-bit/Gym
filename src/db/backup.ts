@@ -49,7 +49,7 @@ const macrosSchema = z.object({
   carbs: z.number().min(0).max(5000),
   fat: z.number().min(0).max(2000),
   fiber: z.number().min(0).max(500),
-});
+}).catchall(z.number().min(0).max(100000));
 
 const rowSchemas: Record<TableName, z.ZodTypeAny> = {
   kv: z.object({ key: z.string(), value: z.unknown() }),

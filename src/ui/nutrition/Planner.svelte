@@ -8,6 +8,7 @@
   import { allergyTerms, FOOD_BY_ID } from '../../data/foods';
   import { EATING_OUT_TIPS, RECIPE_BY_ID, SLOT_LABELS, TAG_LABELS, type Recipe } from '../../data/recipes';
   import Sheet from '../components/Sheet.svelte';
+  import MicroLine from './MicroLine.svelte';
 
   let { targets, weekStart = $bindable() }: { targets: Targets | null; weekStart: string } = $props();
 
@@ -104,6 +105,7 @@
     {@const m = roundMacros(recipeMacros(open, plan.settings.scale))}
     <div class="row" style="flex-wrap: wrap; gap: 6px">{#each open.tags as t}<span class="pill">{TAG_LABELS[t]}</span>{/each}</div>
     <div class="small muted">≈ {m.kcal} kcal · P {m.protein} · G {m.carbs} · L {m.fat} · F {m.fiber} g (estimation){open.external ? '' : ` · ≈ ${money(recipeCost(open, plan.settings.scale, prices))}`}</div>
+    <MicroLine {m} />
     {#if open.ingredients.length}
       <div class="label">Ingrédients (1 portion)</div>
       {#each open.ingredients as i}
