@@ -31,7 +31,13 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: `${base}index.html` },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['ocr/**'],
+        navigateFallback: `${base}index.html`,
+        // Fichiers de lecture d'étiquettes : téléchargés au premier usage puis gardés hors ligne.
+        runtimeCaching: [{ urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'ocr', expiration: { maxEntries: 10 } } }],
+      },
     }),
   ],
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },

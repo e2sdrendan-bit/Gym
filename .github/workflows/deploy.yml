@@ -33,7 +33,7 @@ jobs:
           PII_PATTERNS: ${{ secrets.PII_PATTERNS }}
       - run: npx svelte-check --tsconfig ./tsconfig.app.json
       - run: npx vitest run
-      - run: npx vite build
+      - run: node scripts/copy-ocr.mjs && npx vite build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3

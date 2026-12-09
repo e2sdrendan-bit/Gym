@@ -7,3 +7,4 @@ e2e/out
 test-results
 playwright-report
 .DS_Store
+public/ocr

@@ -15,3 +15,14 @@ Une version n'est « terminée » que lorsque toutes les cases sont cochées sur
 - [ ] Restauration de cette sauvegarde ; données identiques.
 - [ ] Texte agrandi (Réglages → Luminosité → Taille du texte) : rien n'est coupé.
 - [ ] Utilisation à une main : tous les boutons de séance atteignables au pouce.
+
+### Nutrition (0.3)
+
+- [ ] Photo d'une **vraie étiquette** (Valeur nutritive) : valeurs lues, corrigeables. 2e essai en **mode avion** : ça marche encore.
+- [ ] Photo d'un **code-barres** d'un produit d'épicerie : numéro lu, produit trouvé après « Oui, chercher ».
+- [ ] Même produit une 2e fois : trouvé sans Internet.
+- [ ] Photo d'un repas **sans clé** : estimation par type et taille.
+- [ ] Clé Gemini ajoutée dans Profil ; photo d'un repas → « Analyser » → aliments et grammes plausibles, total modifiable.
+- [ ] Favori ★ puis réajout en 1 tap.
+- [ ] Repas : remplacement ↻ d'une recette ; « Je l'ai mangé » l'ajoute au journal.
+- [ ] Épicerie : cocher, 🏠 déjà à la maison, modifier un prix ; le total change.

@@ -6,6 +6,7 @@
   import { daysBetween, today } from '../../core/dates';
   import { getExercise } from '../../data/exercises';
   import type { Profile } from '../../db/schema';
+  import { getSecret, setSecret } from '../../db/nutritionRepo';
 
   let edit = $state<Profile>($state.snapshot(app.profile!) as Profile);
   let weightLb = $state<number | null>(app.profile!.weightKg ? Math.round(app.profile!.weightKg * 2.20462) : null);
@@ -19,6 +20,20 @@
   let importPw = $state('');
   let preview = $state<ParsedBackup | null>(null);
   let confirmWipe = $state(false);
+  let hasKey = $state(false);
+  let keyInput = $state('');
+
+  $effect(() => {
+    app.version;
+    getSecret('gemini').then((k) => (hasKey = !!k));
+  });
+
+  async function saveKey(k: string | null) {
+    await setSecret('gemini', k);
+    keyInput = '';
+    app.bump();
+    app.say(k ? 'Clé enregistrée' : 'Clé retirée');
+  }
 
   $effect(() => {
     app.version;
@@ -159,9 +174,22 @@
     </div>
   {/if}
 
+  <div class="card">
+    <div class="label">Photo de repas (Gemini)</div>
+    {#if hasKey}
+      <div class="small">Clé enregistrée sur ce téléphone ✓ (jamais incluse dans les sauvegardes).</div>
+      <button class="link" style="color: var(--red)" onclick={() => saveKey(null)}>Retirer la clé</button>
+    {:else}
+      <div class="small muted">Optionnel. Crée une clé gratuite sur aistudio.google.com (« Get API key »), puis colle-la ici. Sans clé, l’estimation manuelle fonctionne.</div>
+      <input type="password" autocomplete="off" placeholder="Clé API Gemini" bind:value={keyInput} />
+      <button class="btn" disabled={keyInput.trim().length < 20} onclick={() => saveKey(keyInput.trim())}>Enregistrer la clé</button>
+    {/if}
+    <div class="small muted">Une photo n’est envoyée que si tu appuies sur « Analyser ». Avec le palier gratuit, Google peut utiliser ces photos pour améliorer ses produits.</div>
+  </div>
+
   <div class="card small">
     <div class="label">À propos</div>
-    <div>Vos données restent sur cet appareil. Aucune donnée n’est envoyée sur Internet.</div>
+    <div>Tes données restent sur cet appareil. Seules exceptions, si tu les utilises : le numéro d’un code-barres (Open Food Facts) et la photo d’un repas que tu choisis d’analyser (Gemini).</div>
     <div class="muted">Programme fondé sur : Schoenfeld 2016–2017, Pelland 2024, Refalo 2023, Singer 2024, Zourdos 2016, Bell 2023, Morton 2018, Iraki 2019, directives canadiennes SCPE. Aucune méthode n’est présentée comme universellement optimale.</div>
     <div class="muted">Cette app ne remplace pas un avis médical. Douleur qui persiste : consulte un physiothérapeute ou un médecin.</div>
     <div class="muted">Version {__APP_VERSION__}</div>

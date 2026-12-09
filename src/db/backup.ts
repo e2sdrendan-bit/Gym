@@ -43,6 +43,14 @@ async function deriveKey(password: string, salt: Uint8Array, iterations: number)
 
 // ---------- validation ----------
 
+const macrosSchema = z.object({
+  kcal: z.number().min(0).max(20000),
+  protein: z.number().min(0).max(2000),
+  carbs: z.number().min(0).max(5000),
+  fat: z.number().min(0).max(2000),
+  fiber: z.number().min(0).max(500),
+});
+
 const rowSchemas: Record<TableName, z.ZodTypeAny> = {
   kv: z.object({ key: z.string(), value: z.unknown() }),
   workouts: z.object({ id: z.number().int().optional(), sessionNumber: z.number().int().min(1), templateId: z.string(), date: z.string(), status: z.enum(['in_progress', 'done', 'abandoned']) }).loose(),
@@ -67,6 +75,11 @@ const rowSchemas: Record<TableName, z.ZodTypeAny> = {
   pains: z.object({ date: z.string(), zone: z.string(), intensity: z.number().min(0).max(10) }).loose(),
   bodyMetrics: z.object({ date: z.string() }).loose(),
   water: z.object({ date: z.string(), ml: z.number().min(0).max(20000) }),
+  foods: z.object({ id: z.string(), name: z.string(), per100: macrosSchema }).loose(),
+  foodLog: z.object({ id: z.number().int().optional(), date: z.string(), name: z.string(), macros: macrosSchema, source: z.string() }).loose(),
+  mealPlans: z.object({ weekStart: z.string(), plan: z.object({ days: z.array(z.record(z.string(), z.string())).length(7) }).loose() }),
+  grocery: z.object({ key: z.string(), checked: z.boolean(), have: z.boolean() }),
+  prices: z.object({ foodId: z.string(), price: z.number().min(0).max(1000) }),
 };
 
 const plainSchema = z.object({
@@ -97,7 +110,8 @@ export async function collectTables(db: P365DB): Promise<Tables> {
   const out = {} as Tables;
   for (const t of TABLES) out[t] = await db.table(t).toArray();
   // Les instantanés internes ne sont pas sauvegardés (évite les sauvegardes qui grossissent sans fin).
-  out.kv = (out.kv as { key: string }[]).filter((r) => !r.key.startsWith('snapshot:'));
+  // Les clés secrètes (ex. clé API) restent sur l'appareil : jamais dans un fichier de sauvegarde.
+  out.kv = (out.kv as { key: string }[]).filter((r) => !r.key.startsWith('snapshot:') && !r.key.startsWith('secret:'));
   return out;
 }
 
@@ -189,12 +203,14 @@ export async function parseBackup(text: string, password?: string): Promise<Pars
   return { schemaVersion: SCHEMA_VERSION, exportedAt: meta.exportedAt, tables, counts };
 }
 
-/** Migrations des sauvegardes d'anciennes versions (aucune pour l'instant : v1). */
+/** Migrations des sauvegardes d'anciennes versions. */
 export function migrateTables(tables: Tables, fromVersion: number): Tables {
-  let t = tables;
+  let t = { ...tables };
   for (let v = fromVersion; v < SCHEMA_VERSION; v++) {
-    // ex. : if (v === 1) t = migrateV1toV2(t);
-    t = { ...t };
+    if (v === 1) {
+      // v1 → v2 : ajout des tables de nutrition, vides.
+      t = { ...t, foods: [], foodLog: [], mealPlans: [], grocery: [], prices: [] };
+    }
   }
   return t;
 }
@@ -205,11 +221,13 @@ export function migrateTables(tables: Tables, fromVersion: number): Tables {
  */
 export async function importBackup(db: P365DB, parsed: ParsedBackup): Promise<void> {
   const current = await collectTables(db);
+  const secrets = (await db.table('kv').toArray()).filter((r: { key: string }) => r.key.startsWith('secret:'));
   await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
     for (const t of TABLES) {
       await db.table(t).clear();
       if (parsed.tables[t].length) await db.table(t).bulkPut(parsed.tables[t]);
     }
+    if (secrets.length) await db.table('kv').bulkPut(secrets);
     await db.table('kv').put({ key: 'snapshot:pre-import', value: { at: new Date().toISOString(), tables: current } });
   });
 }

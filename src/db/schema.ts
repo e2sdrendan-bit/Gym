@@ -1,6 +1,8 @@
 import Dexie, { type Table } from 'dexie';
 import type { CheckIn, SetLog, SkipReason } from '../core/types';
 import type { Unit } from '../core/units';
+import type { Macros } from '../core/nutrition';
+import type { WeekPlan } from '../core/planner';
 
 export interface Profile {
   firstName: string;
@@ -82,12 +84,55 @@ export interface WaterLog {
   ml: number;
 }
 
+export type FoodSource = 'base' | 'etiquette' | 'code_barres' | 'photo_ia' | 'estimation' | 'manuel' | 'recette';
+
+/** Aliment ajouté par l'utilisateur (étiquette lue, code-barres, saisie). Valeurs pour 100 g. */
+export interface CustomFood {
+  id: string;
+  name: string;
+  barcode?: string;
+  per100: Macros;
+  portion: { g: number; label: string };
+  source: FoodSource;
+  createdAt: string;
+}
+
+export interface FoodLogEntry {
+  id?: number;
+  date: string;
+  time: string; // HH:MM
+  name: string;
+  grams?: number;
+  foodId?: string;
+  macros: Macros;
+  source: FoodSource;
+  /** Petite vignette locale (jamais envoyée ailleurs). */
+  thumb?: string;
+  note?: string;
+}
+
+export interface MealPlanRow {
+  weekStart: string;
+  plan: WeekPlan;
+}
+
+export interface GroceryState {
+  key: string; // weekStart|foodId
+  checked: boolean;
+  have: boolean;
+}
+
+export interface PriceOverride {
+  foodId: string;
+  price: number;
+}
+
 export interface KV {
   key: string;
   value: unknown;
 }
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class P365DB extends Dexie {
   kv!: Table<KV, string>;
@@ -100,6 +145,11 @@ export class P365DB extends Dexie {
   pains!: Table<PainReport, number>;
   bodyMetrics!: Table<BodyMetric, number>;
   water!: Table<WaterLog, string>;
+  foods!: Table<CustomFood, string>;
+  foodLog!: Table<FoodLogEntry, number>;
+  mealPlans!: Table<MealPlanRow, string>;
+  grocery!: Table<GroceryState, string>;
+  prices!: Table<PriceOverride, string>;
 
   constructor(name = 'project365') {
     super(name);
@@ -116,8 +166,16 @@ export class P365DB extends Dexie {
       bodyMetrics: '++id, date',
       water: 'date',
     });
+    // v2 (0.3.0) : nutrition. Tables ajoutées seulement, aucune donnée existante modifiée.
+    this.version(2).stores({
+      foods: 'id, barcode, name',
+      foodLog: '++id, date',
+      mealPlans: 'weekStart',
+      grocery: 'key',
+      prices: 'foodId',
+    });
   }
 }
 
-export const TABLES = ['kv', 'workouts', 'sets', 'calibrations', 'checkIns', 'skips', 'events', 'pains', 'bodyMetrics', 'water'] as const;
+export const TABLES = ['kv', 'workouts', 'sets', 'calibrations', 'checkIns', 'skips', 'events', 'pains', 'bodyMetrics', 'water', 'foods', 'foodLog', 'mealPlans', 'grocery', 'prices'] as const;
 export type TableName = (typeof TABLES)[number];

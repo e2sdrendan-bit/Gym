@@ -54,3 +54,9 @@ export function nextMonday(from: string): string {
   const delta = (8 - d.getDay()) % 7;
   return addDays(from, delta);
 }
+
+/** Lundi de la semaine qui contient cette date. */
+export function mondayOf(iso: string): string {
+  const d = parseISODate(iso);
+  return addDays(iso, -((d.getDay() + 6) % 7));
+}
