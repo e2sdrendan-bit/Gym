@@ -2,18 +2,34 @@
   import { app } from '../store.svelte';
   import { todayPlan, forceDeload, type TodayPlan } from '../plan';
   import * as repo from '../../db/repo';
+  import * as body from '../../db/bodyRepo';
+  import { SUPPLEMENT_BY_ID } from '../../data/supplements';
+  import { today } from '../../core/dates';
   import { longDate, relativeDay } from '../../core/dates';
   import type { SkipReason } from '../../core/types';
   import Icon from '../components/Icon.svelte';
   import Sheet from '../components/Sheet.svelte';
 
   let plan = $state<TodayPlan | null>(null);
+  let supps = $state<string[]>([]);
+  let taken = $state<Set<string>>(new Set());
+  let reviewReady = $state(false);
   let skipOpen = $state(false);
 
   $effect(() => {
     app.version;
     if (app.profile) todayPlan(app.profile).then((p) => (plan = p));
+    body.activeSupplements().then((a) => (supps = a.filter((id) => SUPPLEMENT_BY_ID[id]?.trackable)));
+    body.suppTaken(today()).then((t) => (taken = t));
+    // Le lundi et le mardi : rappel du bilan de la semaine passée (s'il y a des données).
+    const dow = new Date().getDay();
+    if ((dow === 1 || dow === 2) && app.profile) repo.doneWorkouts().then((w) => (reviewReady = w.length > 0));
   });
+
+  async function takeSupp(id: string) {
+    await body.toggleSupp(today(), id);
+    taken = await body.suppTaken(today());
+  }
 
   const dotColor = { green: 'var(--green)', yellow: 'var(--amber)', red: 'var(--red)' };
   const reasons: { id: SkipReason; label: string; msg: string }[] = [
@@ -150,6 +166,23 @@
         <div class="small">{p.water >= 2500 ? '✓' : '○'} Eau</div>
       </div>
     </div>
+
+    {#if supps.length}
+      <div class="card">
+        <div class="label">Suppléments</div>
+        <div class="row" style="flex-wrap: wrap; gap: 8px">
+          {#each supps as id (id)}
+            <button class="choice" class:on={taken.has(id)} onclick={() => takeSupp(id)}>{taken.has(id) ? '✓ ' : ''}{SUPPLEMENT_BY_ID[id]?.name.split(' (')[0] ?? id}</button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    {#if reviewReady}
+      <button class="banner" style="text-align: left" onclick={() => { app.tab = 'progress'; app.progressSub = 'bilans'; }}>
+        <b>Ton bilan de la semaine est prêt →</b>
+      </button>
+    {/if}
 
   </div>
 

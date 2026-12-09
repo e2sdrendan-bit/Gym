@@ -26,3 +26,11 @@ Une version n'est « terminée » que lorsque toutes les cases sont cochées sur
 - [ ] Favori ★ puis réajout en 1 tap.
 - [ ] Repas : remplacement ↻ d'une recette ; « Je l'ai mangé » l'ajoute au journal.
 - [ ] Épicerie : cocher, 🏠 déjà à la maison, modifier un prix ; le total change.
+
+### Suppléments, corps, bilans (0.4)
+
+- [ ] Activer la créatine dans Nutrition → Suppléments ; la cocher sur Aujourd'hui ; fermer/rouvrir : toujours cochée.
+- [ ] Mensurations enregistrées ; la différence s'affiche au 2e mois.
+- [ ] Photo de progrès prise avec la caméra avant ; toujours là après fermeture forcée de l'app.
+- [ ] « Exporter » les photos vers Photos ou Fichiers.
+- [ ] Bilans : semaine et 4 semaines lisibles, conseils cohérents.

@@ -77,6 +77,26 @@ export interface BodyMetric {
   date: string;
   weightKg?: number;
   waistCm?: number;
+  shoulderCm?: number;
+  chestCm?: number;
+  armCm?: number;
+  thighCm?: number;
+}
+
+export interface SuppLog {
+  key: string; // date|id
+  date: string;
+  id: string;
+}
+
+export type PhotoPose = 'face' | 'profil' | 'dos';
+
+/** Photo de progrès : reste sur l'appareil, jamais dans les sauvegardes JSON ni envoyée. */
+export interface ProgressPhoto {
+  id?: number;
+  date: string;
+  pose: PhotoPose;
+  blob: Blob;
 }
 
 export interface WaterLog {
@@ -132,7 +152,7 @@ export interface KV {
   value: unknown;
 }
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export class P365DB extends Dexie {
   kv!: Table<KV, string>;
@@ -150,6 +170,8 @@ export class P365DB extends Dexie {
   mealPlans!: Table<MealPlanRow, string>;
   grocery!: Table<GroceryState, string>;
   prices!: Table<PriceOverride, string>;
+  suppLog!: Table<SuppLog, string>;
+  photos!: Table<ProgressPhoto, number>;
 
   constructor(name = 'project365') {
     super(name);
@@ -174,8 +196,15 @@ export class P365DB extends Dexie {
       grocery: 'key',
       prices: 'foodId',
     });
+    // v3 (0.4.0) : suppléments et photos de progrès.
+    this.version(3).stores({
+      suppLog: 'key, date',
+      photos: '++id, date, pose',
+    });
   }
 }
 
-export const TABLES = ['kv', 'workouts', 'sets', 'calibrations', 'checkIns', 'skips', 'events', 'pains', 'bodyMetrics', 'water', 'foods', 'foodLog', 'mealPlans', 'grocery', 'prices'] as const;
+export const TABLES = ['kv', 'workouts', 'sets', 'calibrations', 'checkIns', 'skips', 'events', 'pains', 'bodyMetrics', 'water', 'foods', 'foodLog', 'mealPlans', 'grocery', 'prices', 'suppLog'] as const;
+/** Tables hors sauvegarde JSON (trop lourdes) : exportées à part. */
+export const LOCAL_ONLY_TABLES = ['photos'] as const;
 export type TableName = (typeof TABLES)[number];

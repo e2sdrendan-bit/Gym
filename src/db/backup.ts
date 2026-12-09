@@ -80,6 +80,7 @@ const rowSchemas: Record<TableName, z.ZodTypeAny> = {
   mealPlans: z.object({ weekStart: z.string(), plan: z.object({ days: z.array(z.record(z.string(), z.string())).length(7) }).loose() }),
   grocery: z.object({ key: z.string(), checked: z.boolean(), have: z.boolean() }),
   prices: z.object({ foodId: z.string(), price: z.number().min(0).max(1000) }),
+  suppLog: z.object({ key: z.string(), date: z.string(), id: z.string() }),
 };
 
 const plainSchema = z.object({
@@ -210,6 +211,10 @@ export function migrateTables(tables: Tables, fromVersion: number): Tables {
     if (v === 1) {
       // v1 → v2 : ajout des tables de nutrition, vides.
       t = { ...t, foods: [], foodLog: [], mealPlans: [], grocery: [], prices: [] };
+    }
+    if (v === 2) {
+      // v2 → v3 : journal des suppléments.
+      t = { ...t, suppLog: [] };
     }
   }
   return t;

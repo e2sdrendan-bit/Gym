@@ -11,6 +11,7 @@ class AppState {
   /** Incrémenté après chaque écriture : les écrans rechargent leurs données. */
   version = $state(0);
   toast = $state<string | null>(null);
+  progressSub = $state<'resume' | 'corps' | 'bilans'>('resume');
 
   bump() {
     this.version++;

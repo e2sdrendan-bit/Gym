@@ -5,8 +5,9 @@
   import Journal from '../nutrition/Journal.svelte';
   import Planner from '../nutrition/Planner.svelte';
   import Grocery from '../nutrition/Grocery.svelte';
+  import Supplements from '../nutrition/Supplements.svelte';
 
-  type Sub = 'journal' | 'repas' | 'epicerie';
+  type Sub = 'journal' | 'repas' | 'epicerie' | 'supp';
   let sub = $state<Sub>('journal');
   let weekStart = $state(mondayOf(today()));
 
@@ -17,18 +18,21 @@
 
 <div class="screen">
   <h1 class="title">Nutrition</h1>
-  <div class="grid3">
-    <button class="choice" class:on={sub === 'journal'} onclick={() => (sub = 'journal')}>Journal</button>
-    <button class="choice" class:on={sub === 'repas'} onclick={() => (sub = 'repas')}>Repas</button>
-    <button class="choice" class:on={sub === 'epicerie'} onclick={() => (sub = 'epicerie')}>Épicerie</button>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <button class="choice" style="padding: 0 4px; font-size: 13px" class:on={sub === 'journal'} onclick={() => (sub = 'journal')}>Journal</button>
+    <button class="choice" style="padding: 0 4px; font-size: 13px" class:on={sub === 'repas'} onclick={() => (sub = 'repas')}>Repas</button>
+    <button class="choice" style="padding: 0 4px; font-size: 13px" class:on={sub === 'epicerie'} onclick={() => (sub = 'epicerie')}>Épicerie</button>
+    <button class="choice" style="padding: 0 4px; font-size: 13px" class:on={sub === 'supp'} onclick={() => (sub = 'supp')}>Supplé&shy;ments</button>
   </div>
 
   {#if sub === 'journal'}
     <Journal {targets} />
   {:else if sub === 'repas'}
     <Planner {targets} bind:weekStart />
-  {:else}
+  {:else if sub === 'epicerie'}
     <Grocery {weekStart} />
+  {:else}
+    <Supplements />
   {/if}
 
   {#if targets && sub === 'journal'}

@@ -9,14 +9,14 @@
   import { formatLoad } from '../../core/units';
   import { getExercise, MUSCLE_LABELS } from '../../data/exercises';
   import LineChart from '../components/LineChart.svelte';
+  import Body from '../progress/Body.svelte';
+  import Reviews from '../progress/Reviews.svelte';
   import type { SetLog } from '../../core/types';
 
   let sets = $state<SetLog[]>([]);
   let doneCount = $state(0);
   let skipCount = $state(0);
   let sleepAvg = $state<number | null>(null);
-  let weights = $state<{ x: string; y: number }[]>([]);
-  let weightIn = $state<number | null>(null);
   let exId = $state<string | null>(null);
   let nextNumber = $state(1);
 
@@ -33,7 +33,6 @@
       sleepAvg = ci.length
         ? Math.round((ci.reduce((a, c) => a + (c.bedtime && c.waketime ? sleepHours(c.bedtime, c.waketime) : SLEEP_BUCKET_HOURS[c.sleepBucket]), 0) / ci.length) * 10) / 10
         : null;
-      weights = (await repo.bodyMetrics()).filter((m) => m.weightKg).map((m) => ({ x: shortDate(m.date), y: Math.round(m.weightKg! * 2.20462 * 10) / 10 }));
       if (!exId && sets.length) exId = sets[sets.length - 1].exerciseId;
     })();
   });
@@ -63,20 +62,20 @@
     return Object.keys(targets).map((m) => ({ m, n: Math.round((v[m] ?? 0) * 2) / 2, t: targets[m] }));
   });
 
-  async function addWeight() {
-    if (!weightIn) return;
-    try {
-      await repo.addBodyMetric(today(), weightIn / 2.20462);
-      weightIn = null;
-      app.bump();
-    } catch (e) {
-      app.say((e as Error).message);
-    }
-  }
 </script>
 
 <div class="screen">
   <h1 class="title">Progrès</h1>
+  <div class="grid3">
+    <button class="choice" class:on={app.progressSub === 'resume'} onclick={() => (app.progressSub = 'resume')}>Résumé</button>
+    <button class="choice" class:on={app.progressSub === 'corps'} onclick={() => (app.progressSub = 'corps')}>Corps</button>
+    <button class="choice" class:on={app.progressSub === 'bilans'} onclick={() => (app.progressSub = 'bilans')}>Bilans</button>
+  </div>
+  {#if app.progressSub === 'corps'}
+    <Body />
+  {:else if app.progressSub === 'bilans'}
+    <Reviews />
+  {:else}
   <div class="grid3">
     <div class="card" style="gap: 2px"><div class="label">Séances</div><div style="font-size: 22px; font-weight: 800">{doneCount}</div></div>
     <div class="card" style="gap: 2px"><div class="label">Assiduité</div><div style="font-size: 22px; font-weight: 800">{doneCount + skipCount ? Math.round((doneCount / (doneCount + skipCount)) * 100) : 0} %</div></div>
@@ -116,13 +115,5 @@
     {/each}
   </div>
 
-  <div class="card">
-    <div class="label">Poids corporel (facultatif)</div>
-    <LineChart points={weights} label="Poids" unit=" lb" />
-    <div class="row">
-      <input type="number" inputmode="decimal" placeholder="Poids du matin (lb)" bind:value={weightIn} />
-      <button class="btn" onclick={addWeight}>Ajouter</button>
-    </div>
-    <div class="small muted">Pèse-toi le matin, quelques fois par semaine : seule la tendance compte. L’app n’estime ni ton % de gras ni ta masse musculaire (ces estimations sont trompeuses).</div>
-  </div>
+  {/if}
 </div>
