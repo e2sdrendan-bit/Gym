@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { demoUrl } from '../../core/demo';
   import { onMount } from 'svelte';
   import { app } from '../store.svelte';
   import * as repo from '../../db/repo';
@@ -329,6 +330,7 @@
       {#if showCues}
         <div class="small" style="font-weight: 600">{ex.setup}</div>
         {#each ex.cues as c (c)}<div class="small muted">• {c}</div>{/each}
+        <a class="small" style="color: var(--accent); min-height: 44px; display: flex; align-items: center" href={demoUrl(ex.en)} target="_blank" rel="noopener noreferrer" onclick={(e) => e.stopPropagation()}>▶ Voir une démo vidéo</a>
       {:else}
         <div class="small">{ex.cues[0]}</div>
         <div class="small muted"><u>Comment faire</u></div>

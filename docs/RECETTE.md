@@ -45,3 +45,9 @@ Une version n'est « terminée » que lorsque toutes les cases sont cochées sur
 
 - [ ] Plan cola démarré ; « + 1 canette » ajoute au journal ; l'objectif baisse la semaine suivante.
 - [ ] Séance sans matériel complète ; au retour, la séance du gym suivante est inchangée.
+
+### Démos et rappels (0.7)
+
+- [ ] « Comment faire » → « Voir une démo vidéo » ouvre YouTube ; retour dans l'app : la séance est intacte.
+- [ ] Soirs pris : les dates proposées s'ajustent.
+- [ ] « Ajouter au calendrier » : les rappels apparaissent dans Calendrier avec une alerte 1 h avant.

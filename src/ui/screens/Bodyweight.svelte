@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { demoUrl } from '../../core/demo';
   import { app } from '../store.svelte';
   import { getKV, setKV } from '../../db/repo';
   import { today } from '../../core/dates';
@@ -103,6 +104,7 @@
       <div class="h2">{ex.fr}</div>
       <div class="small muted">{ex.en}</div>
       <div class="small">{ex.cue}</div>
+      <a class="small" style="color: var(--accent)" href={demoUrl(ex.en)} target="_blank" rel="noopener noreferrer">▶ Voir une démo vidéo</a>
       <div class="label">Série {setNo} / {item.sets} · {item.target[0]}–{item.target[1]} {ex.timed ? 's' : 'reps'}</div>
       <Stepper label={ex.timed ? 'Secondes' : 'Répétitions'} bind:value={reps} step={ex.timed ? 5 : 1} min={0} max={300} />
       <button class="btn primary" onclick={validate}>Valider la série</button>

@@ -79,7 +79,7 @@ export async function todayPlan(p: Profile): Promise<TodayPlan> {
   const trainedToday = done.some((w) => w.date === date);
   const blocked = await blockedRanges();
   const events = await repo.listEvents();
-  const vac = events.find((e) => date >= e.start && date <= e.end);
+  const vac = events.find((e) => e.kind === 'vacances' && date >= e.start && date <= e.end);
   const upcoming = projectUpcoming({
     from: counter.started ? date : p.startDate,
     count: 1,

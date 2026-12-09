@@ -252,3 +252,16 @@ describe('séances sans matériel', () => {
     for (const t of BW_TEMPLATES) for (const i of t.items) expect(BW_EXERCISES[i.ex]).toBeDefined();
   });
 });
+
+describe('calendrier .ics', () => {
+  it('événements avec rappel, heure locale, texte échappé', async () => {
+    const { buildIcs } = await import('../src/core/ics');
+    const ics = buildIcs([{ uid: 's12', date: '2026-12-31', time: '23:30', minutes: 75, title: 'Séance 12, Haut A', alarmMinutesBefore: 60 }], new Date('2026-12-09T12:00:00Z'));
+    expect(ics).toContain('DTSTART:20261231T233000');
+    expect(ics).toContain('DTEND:20270101T004500');
+    expect(ics).toContain('SUMMARY:Séance 12\\, Haut A');
+    expect(ics).toContain('TRIGGER:-PT60M');
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics.trim().endsWith('END:VCALENDAR')).toBe(true);
+  });
+});

@@ -4,7 +4,7 @@
   import { blockedRanges } from '../plan';
   import { projectUpcoming, slotFor, type ProjectedSession } from '../../core/scheduler';
   import { buildPrescriptions, estimateMinutes } from '../../core/session';
-  import { relativeDay, shortDate, today } from '../../core/dates';
+  import { addDays, nextMonday, relativeDay, shortDate, today } from '../../core/dates';
   import { TEMPLATES } from '../../data/program';
   import { getExercise } from '../../data/exercises';
   import type { CalendarEvent, Workout } from '../../db/schema';
@@ -39,6 +39,56 @@
       });
     })();
   });
+
+  // ---------- soirs pris (travail) ----------
+  const next14 = $derived(Array.from({ length: 14 }, (_, i) => addDays(today(), i)));
+  const busy = $derived(new Map(events.filter((e) => e.kind === 'bloque' && e.start === e.end).map((e) => [e.start, e.id!])));
+
+  async function toggleBusy(d: string) {
+    const id = busy.get(d);
+    if (id) await repo.deleteEvent(id);
+    else await repo.addEvent({ kind: 'bloque', label: 'Pris', start: d, end: d });
+    app.bump();
+  }
+
+  // ---------- rappels calendrier ----------
+  let calTime = $state('18:30');
+  $effect(() => {
+    repo.getKV<string>('sessionTime').then((t) => t && (calTime = t));
+  });
+
+  async function exportCalendar() {
+    await repo.setKV('sessionTime', calTime);
+    const { buildIcs } = await import('../../core/ics');
+    const t = today();
+    const list = projectUpcoming({
+      from: t < p.startDate ? p.startDate : t,
+      count: p.sessionsPerWeek * 2,
+      nextSessionNumber: nextNumber,
+      sessionsPerWeek: p.sessionsPerWeek,
+      doneDates: done.map((w) => w.date),
+      blocked: await blockedRanges(),
+    });
+    const evs = list.map((u) => {
+      const s = slotFor(u.sessionNumber, p.sessionsPerWeek);
+      const items = buildPrescriptions(s, p.swaps);
+      return { uid: `seance-${u.sessionNumber}-${u.date}`, date: u.date, time: calTime, minutes: estimateMinutes(items), title: `Gym : séance ${u.sessionNumber} (${TEMPLATES[u.templateId].name})`, description: 'Ouvre Project 365 pour la séance guidée.', alarmMinutesBefore: 60 };
+    });
+    const monday = nextMonday(addDays(t, 1));
+    evs.push({ uid: `bilan-${monday}`, date: monday, time: '09:00', minutes: 10, title: 'Project 365 : bilan de la semaine', description: 'Onglet Progrès → Bilans.', alarmMinutesBefore: 0 });
+    const ics = buildIcs(evs);
+    const file = new File([ics], 'project365-seances.ics', { type: 'text/calendar' });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] }).catch(() => {});
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    app.say(`${evs.length} rappels prêts à ajouter au calendrier`);
+  }
 
   async function addEvent() {
     evError = '';
@@ -86,8 +136,29 @@
   {/each}
   <p class="small muted">Les séances sont numérotées : si tu en manques une, elle attend simplement. Tu n’as jamais à doubler.</p>
 
+  <div class="card">
+    <div class="label">Soirs où tu ne peux pas (14 prochains jours)</div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      {#each next14 as d (d)}
+        <button class="choice" style="padding: 0; font-size: 12px; min-height: 52px; line-height: 1.2; {busy.has(d) ? 'background: #2c1414; border-color: var(--red); color: var(--red)' : ''}" aria-pressed={busy.has(d)} aria-label="{shortDate(d)}{busy.has(d) ? ' : pris' : ''}" onclick={() => toggleBusy(d)}>
+          {shortDate(d).split(' ')[0]}<br /><b>{Number(d.slice(8))}</b>
+        </button>
+      {/each}
+    </div>
+    <div class="small muted">Touche les soirs où tu travailles : les dates proposées s’ajustent. Rien n’est manqué, la file attend.</div>
+  </div>
+
+  <div class="card">
+    <div class="label">Rappels dans ton calendrier</div>
+    <div class="row">
+      <label class="stack" style="gap: 4px; flex: 1"><span class="small muted">Heure de tes séances</span><input type="time" bind:value={calTime} /></label>
+      <button class="btn" style="align-self: flex-end" onclick={exportCalendar}>Ajouter au calendrier</button>
+    </div>
+    <div class="small muted">Ajoute les 2 prochaines semaines de séances (rappel 1 h avant) et le bilan du lundi. Après un changement d’horaire, refais-le : supprime d’abord les anciens rappels dans Calendrier.</div>
+  </div>
+
   <div class="label">Pauses et vacances</div>
-  {#each events as e (e.id)}
+  {#each events.filter((e) => e.kind === 'vacances') as e (e.id)}
     <div class="card between" style="background: #13202e">
       <div><b>{e.label}</b><div class="small muted">{shortDate(e.start)} → {shortDate(e.end)}</div></div>
       <button class="link" onclick={async () => { await repo.deleteEvent(e.id!); app.bump(); }}>Retirer</button>
