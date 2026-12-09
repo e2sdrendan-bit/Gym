@@ -55,6 +55,10 @@
 
 <div class="screen">
   <h1 class="title">Entraînement</h1>
+  <button class="card row" style="text-align: left" onclick={() => (app.overlay = 'bodyweight')}>
+    <div style="flex: 1"><div style="font-weight: 600">Séance sans matériel</div><div class="small muted">Hôtel, vacances, gym fermé : 15–25 min, facultatif.</div></div>
+    <span aria-hidden="true">›</span>
+  </button>
   <div class="card">
     <div class="between"><b>Bloc {slot.blockIndex} · {slot.block.name}</b><span class="small muted">{slot.sessionInBlock + 1} / {slot.blockLength}</span></div>
     <div class="progress"><div style="width: {(slot.sessionInBlock / slot.blockLength) * 100}%"></div></div>

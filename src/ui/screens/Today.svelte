@@ -9,6 +9,7 @@
   import type { SkipReason } from '../../core/types';
   import Icon from '../components/Icon.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import SodaCard from '../components/SodaCard.svelte';
 
   let plan = $state<TodayPlan | null>(null);
   let supps = $state<string[]>([]);
@@ -123,7 +124,8 @@
       {:else if p.vacationToday}
         <div class="label">{p.vacationToday}</div>
         <div class="h2">Pause planifiée. Profite.</div>
-        <div class="small muted">Si tu veux : 20 min de pompes, squats et gainage. Rien d’obligatoire.</div>
+        <div class="small muted">Si tu veux : une séance de 15–25 min sans matériel. Rien d’obligatoire.</div>
+        <button class="btn" onclick={() => (app.overlay = 'bodyweight')}>Séance sans matériel</button>
       {:else if p.trainedToday}
         <div class="label">Séance terminée aujourd'hui</div>
         <div class="h2">Bien joué. Récupère.</div>
@@ -166,6 +168,8 @@
         <div class="small">{p.water >= 2500 ? '✓' : '○'} Eau</div>
       </div>
     </div>
+
+    <SodaCard />
 
     {#if supps.length}
       <div class="card">

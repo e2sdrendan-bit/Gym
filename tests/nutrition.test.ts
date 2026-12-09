@@ -230,3 +230,25 @@ Fer / Iron 0,1 mg`);
     expect(Math.round((cola.per100.sugar! * cola.portion.g) / 100)).toBe(39);
   });
 });
+
+describe('réduction du cola', () => {
+  it('1 canette de moins chaque semaine, jamais sous 0', async () => {
+    const { sodaTarget, sugarAvoided } = await import('../src/core/soda');
+    const plan = { start: '2026-12-14', baseline: 4 };
+    expect(sodaTarget(plan, '2026-12-14')).toBe(4);
+    expect(sodaTarget(plan, '2026-12-21')).toBe(3);
+    expect(sodaTarget(plan, '2027-02-01')).toBe(0);
+    expect(sugarAvoided(plan, new Map([['2026-12-14', 2], ['2026-12-15', 4]]))).toBe(78);
+  });
+});
+
+describe('séances sans matériel', () => {
+  it('objectif = dernière meilleure série + 1, dans la plage', async () => {
+    const { suggestReps, BW_TEMPLATES, BW_EXERCISES } = await import('../src/data/bodyweight');
+    const item = BW_TEMPLATES[0].items[0];
+    expect(suggestReps(item, [])).toBe(item.target[0]);
+    expect(suggestReps(item, [{ date: 'x', templateId: 'BW_HAUT', sets: [{ ex: item.ex, reps: 12 }, { ex: item.ex, reps: 10 }] }])).toBe(13);
+    expect(suggestReps(item, [{ date: 'x', templateId: 'BW_HAUT', sets: [{ ex: item.ex, reps: 40 }] }])).toBe(item.target[1]);
+    for (const t of BW_TEMPLATES) for (const i of t.items) expect(BW_EXERCISES[i.ex]).toBeDefined();
+  });
+});

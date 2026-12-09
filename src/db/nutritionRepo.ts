@@ -2,7 +2,7 @@ import { db } from './repo';
 import type { CustomFood, FoodLogEntry } from './schema';
 import { MICRO_KEYS, addMacros, ZERO, type Macros } from '../core/nutrition';
 import type { WeekPlan } from '../core/planner';
-import { FOOD_BY_ID, FOODS, type Food } from '../data/foods';
+import { FOOD_BY_ID, FOODS, macrosFor, type Food } from '../data/foods';
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
@@ -141,4 +141,30 @@ export async function getSecret(name: string): Promise<string | undefined> {
 export async function setSecret(name: string, value: string | null) {
   if (!value) await db.kv.delete(`secret:${name}`);
   else await db.kv.put({ key: `secret:${name}`, value });
+}
+
+// ---------- boissons sucrées ----------
+
+export const SODA_ID = 'pepsi';
+
+export async function sodaCount(date: string): Promise<number> {
+  return (await db.foodLog.where('date').equals(date).toArray()).filter((e) => e.foodId === SODA_ID).length;
+}
+
+export async function sodaCounts(from: string): Promise<Map<string, number>> {
+  const rows = (await db.foodLog.where('date').aboveOrEqual(from).toArray()).filter((e) => e.foodId === SODA_ID);
+  const out = new Map<string, number>();
+  for (const r of rows) out.set(r.date, (out.get(r.date) ?? 0) + 1);
+  return out;
+}
+
+export async function addSoda(date: string) {
+  const f = FOOD_BY_ID[SODA_ID];
+  await logFood({ date, name: '1 canette de cola', grams: f.portion.g, foodId: SODA_ID, macros: macrosFor(f, f.portion.g), source: 'base' });
+}
+
+export async function removeSoda(date: string) {
+  const rows = (await db.foodLog.where('date').equals(date).toArray()).filter((e) => e.foodId === SODA_ID);
+  const last = rows.sort((a, b) => (b.id ?? 0) - (a.id ?? 0))[0];
+  if (last?.id) await db.foodLog.delete(last.id);
 }

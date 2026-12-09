@@ -40,3 +40,8 @@ Une version n'est « terminée » que lorsque toutes les cases sont cochées sur
 - [ ] Journal → « Détail : sucres, sodium, potassium… » : valeurs plausibles pour une journée normale.
 - [ ] Étiquette avec potassium, calcium et fer : valeurs lues dans « Sucres, sodium, potassium et plus ».
 - [ ] Mode avion : l'app s'ouvre, le journal fonctionne.
+
+### Vacances et cola (0.6)
+
+- [ ] Plan cola démarré ; « + 1 canette » ajoute au journal ; l'objectif baisse la semaine suivante.
+- [ ] Séance sans matériel complète ; au retour, la séance du gym suivante est inchangée.
