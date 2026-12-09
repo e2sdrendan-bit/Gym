@@ -3,9 +3,9 @@ import type { Difficulty } from './types';
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   0: 'Très facile',
   1: 'Facile',
-  2: 'Encore quelques répétitions possibles',
-  3: 'Très difficile',
-  4: "Impossible d'en faire une de plus",
+  2: 'Correct : il m’en restait 2 ou 3',
+  3: 'Très dur : 1 de plus max',
+  4: 'À fond : plus rien',
 };
 
 /**

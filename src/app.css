@@ -43,8 +43,8 @@ h1, h2, h3, p { margin: 0; }
 .label { font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: var(--muted); text-transform: uppercase; }
 .card { background: var(--surface); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .card.big { border-radius: 22px; padding: 18px; gap: 12px; }
-.row { display: flex; align-items: center; gap: 10px; }
-.between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.between { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stack { display: flex; flex-direction: column; gap: 8px; }

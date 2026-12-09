@@ -15,7 +15,7 @@ export function computeReadiness(c: CheckIn): ReadinessResult {
     return {
       level: 'red',
       title: 'Disponibilité : faible',
-      advice: "Tu es malade : repos. Reprise allégée après 24 h sans symptômes.",
+      advice: 'Malade : repos. On reprend en douceur.',
     };
   }
   const sleepPts = [3, 2, 1, 0, 0][c.sleepBucket];
@@ -30,13 +30,13 @@ export function computeReadiness(c: CheckIn): ReadinessResult {
     return {
       level,
       title: 'Disponibilité : moyenne',
-      advice: 'Séance allégée proposée : une série de moins par exercice, plus de marge.',
+      advice: 'Séance plus légère aujourd’hui.',
     };
   }
   return {
     level,
     title: 'Disponibilité : faible',
-    advice: 'Repos ou marche de 20 min conseillés. La séance attend, rien ne se perd.',
+    advice: 'Repos ou marche aujourd’hui. La séance t’attend.',
   };
 }
 

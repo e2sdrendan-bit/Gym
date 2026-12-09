@@ -17,12 +17,12 @@
 
   const dotColor = { green: 'var(--green)', yellow: 'var(--amber)', red: 'var(--red)' };
   const reasons: { id: SkipReason; label: string; msg: string }[] = [
-    { id: 'travail', label: 'Travail', msg: 'Séance déplacée à ton prochain jour libre. Rien ne se double.' },
-    { id: 'imprevu', label: 'Imprévu', msg: 'Séance déplacée à ton prochain jour libre. Rien ne se double.' },
-    { id: 'fatigue', label: 'Fatigue', msg: 'Repos aujourd’hui. Demain, si ton check-in reste moyen, la séance sera allégée.' },
-    { id: 'malade', label: 'Malade', msg: 'Repos jusqu’à 24 h sans symptômes, puis reprise allégée.' },
-    { id: 'douleur', label: 'Douleur', msg: 'Noté. Signale la zone pendant la prochaine séance : les exercices concernés seront remplacés. Si ça persiste, consulte un physio ou un médecin.' },
-    { id: 'motivation', label: 'Pas motivé', msg: 'Une version courte (≈ 30 min, 3 exercices) est possible maintenant. Sinon, la séance attend.' },
+    { id: 'travail', label: 'Travail', msg: 'Pas de souci. Elle t’attend.' },
+    { id: 'imprevu', label: 'Imprévu', msg: 'Pas de souci. Elle t’attend.' },
+    { id: 'fatigue', label: 'Fatigue', msg: 'Repose-toi. Demain, la séance sera plus légère si besoin.' },
+    { id: 'malade', label: 'Malade', msg: 'Repose-toi. On reprend en douceur quand ça va mieux.' },
+    { id: 'douleur', label: 'Douleur', msg: 'Noté. Si ça dure, consulte un physio ou un médecin.' },
+    { id: 'motivation', label: 'Pas motivé', msg: 'Et une version courte de 30 min ?' },
   ];
   let skipMsg = $state<string | null>(null);
   let shortOffer = $state(false);
@@ -78,16 +78,15 @@
 
     {#if p.daysSinceBackup === null || p.daysSinceBackup >= 7}
       <button class="banner warn" style="text-align: left" onclick={() => (app.tab = 'profile')}>
-        {p.daysSinceBackup === null ? 'Aucune sauvegarde vérifiée pour l’instant.' : `Dernière sauvegarde : il y a ${p.daysSinceBackup} jours.`}
-        <b> Sauvegarder maintenant →</b>
+        <b>Sauvegarde tes données →</b>
       </button>
     {/if}
 
     <button class="card row" style="text-align: left" onclick={() => (app.overlay = 'checkin')}>
       <div class="dot" style="background: {p.readiness ? dotColor[p.readiness.level] : 'var(--line)'}"></div>
       <div style="flex: 1">
-        <div style="font-weight: 600">{p.readiness ? p.readiness.title : 'Check-in du matin (20 s)'}</div>
-        <div class="small muted">{p.readiness ? p.readiness.advice : 'Sommeil, énergie, courbatures : l’app ajuste ta séance.'}</div>
+        <div style="font-weight: 600">{p.readiness ? p.readiness.title.replace('Disponibilité : ', 'Forme : ') : 'Comment ça va ? (20 s)'}</div>
+        {#if p.readiness && p.readiness.level !== 'green'}<div class="small muted">{p.readiness.advice}</div>{/if}
       </div>
       <Icon name="chevron" size={18} />
     </button>
@@ -108,33 +107,27 @@
       {:else if p.vacationToday}
         <div class="label">{p.vacationToday}</div>
         <div class="h2">Pause planifiée. Profite.</div>
-        <div class="small muted">Si tu en as envie : 20 min sans matériel (pompes, squats, fentes, gainage). Ta prochaine séance t’attend au retour : séance {p.nextNumber}, {p.templateName}.</div>
+        <div class="small muted">Si tu veux : 20 min de pompes, squats et gainage. Rien d’obligatoire.</div>
       {:else if p.trainedToday}
         <div class="label">Séance terminée aujourd'hui</div>
         <div class="h2">Bien joué. Récupère.</div>
-        <div class="small muted">Prochaine : séance {p.nextNumber} · {p.templateName}{p.nextDate ? ` · ${relativeDay(p.nextDate, p.date)}` : ''}.</div>
+        <div class="small muted">Prochaine : {p.nextDate ? relativeDay(p.nextDate, p.date) : 'bientôt'}.</div>
       {:else if p.skippedToday}
         <div class="label">Séance {p.nextNumber} reportée</div>
-        <div class="small">{skipMsg ?? 'Reportée au prochain jour libre. Rien ne se double.'}</div>
-        {#if p.nextDate}<div class="small muted">Proposée : {relativeDay(p.nextDate, p.date)}.</div>{/if}
+        <div class="small">{skipMsg ?? 'Pas de souci. Elle t’attend.'}</div>
+        {#if p.nextDate}<div class="small muted">Prochaine : {relativeDay(p.nextDate, p.date)}.</div>{/if}
         {#if shortOffer}<button class="btn primary" onclick={() => start('short')}>Version courte maintenant</button>{/if}
         <button class="link" onclick={undoSkip}>Annuler, je peux finalement</button>
       {:else}
         <div class="label">Séance {p.nextNumber} · {p.templateName}{p.deload ? ' · allégée' : ''}</div>
         <div class="h2">{p.focus}</div>
-        <div class="row small muted" style="gap: 14px; flex-wrap: wrap">
-          <span>≈ {p.minutes} min</span><span>{p.exerciseCount} exercices</span>
-          {#if p.toCalibrate}<span>{p.toCalibrate} à calibrer</span>{/if}
-        </div>
-        {#if !p.counter.started}
-          <div class="small muted">Ton programme commence le jour 1. Tu peux quand même faire ta première séance avant.</div>
-        {/if}
+        <div class="small muted">≈ {p.minutes} min · {p.exerciseCount} exercices</div>
         {#if p.readiness?.level === 'red'}
-          <div class="banner warn">Récupération faible : repos ou marche conseillés aujourd’hui.</div>
-          <button class="btn" onclick={() => start('light')}>Faire quand même une séance très allégée</button>
+          <div class="banner warn">Aujourd’hui : repos ou marche.</div>
+          <button class="btn" onclick={() => start('light')}>Séance très légère quand même</button>
         {:else}
           <button class="btn primary" onclick={() => start(p.readiness?.level === 'yellow' ? 'light' : 'normal')}>
-            {p.readiness?.level === 'yellow' ? 'Commencer (version allégée)' : 'Commencer la séance'}
+            {p.readiness?.level === 'yellow' ? 'Commencer (version légère)' : 'Commencer la séance'}
           </button>
         {/if}
         <button class="link" onclick={() => (skipOpen = true)}>Je ne peux pas aujourd'hui</button>
@@ -155,18 +148,12 @@
         <div class="small">{p.checkIn ? '✓' : '○'} Check-in</div>
         <div class="small">{p.trainedToday ? '✓' : '○'} Séance {p.trainedToday ? 'faite' : p.nextNumber}</div>
         <div class="small">{p.water >= 2500 ? '✓' : '○'} Eau</div>
-        <div class="small muted">○ Coucher régulier</div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="label">Repas</div>
-      <div class="small muted">Le planificateur de repas arrive dans une prochaine version. En attendant : une source de protéines à chaque repas, et un 3e repas ou une collation après l’entraînement.</div>
-    </div>
   </div>
 
   <Sheet bind:open={skipOpen} title="Pourquoi ?">
-    <p class="small muted">Un tap. La séance reste en tête de file : rien ne se perd, rien ne se double.</p>
     <div class="grid2">
       {#each reasons as r (r.id)}
         <button class="choice" onclick={() => skip(r)}>{r.label}</button>

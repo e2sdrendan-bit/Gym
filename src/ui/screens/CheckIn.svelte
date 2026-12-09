@@ -39,20 +39,22 @@
     <h1 class="title" style="font-size: 26px">Comment ça va ?</h1>
     <button class="btn" style="width: 44px; padding: 0" aria-label="Fermer" onclick={() => (app.overlay = null)}><Icon name="close" size={18} /></button>
   </div>
-  <p class="small muted">20 secondes. C’est une aide à la décision, pas une mesure de ton corps.</p>
 
   <div class="stack">
     <span class="label">Sommeil cette nuit</span>
-    <div class="grid2">
-      <label class="stack"><span class="small muted">Couché à</span><input type="time" bind:value={c.bedtime} /></label>
-      <label class="stack"><span class="small muted">Levé à</span><input type="time" bind:value={c.waketime} /></label>
-    </div>
-    {#if hours !== null}<div class="small muted">≈ {String(hours).replace('.', ',')} h de sommeil</div>{/if}
     <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
       {#each SLEEP_BUCKETS as label, i (label)}
         <button class="choice" class:on={c.sleepBucket === i} onclick={() => { c.sleepBucket = i as CheckIn['sleepBucket']; c.bedtime = ''; c.waketime = ''; }}>{label}</button>
       {/each}
     </div>
+    <details>
+      <summary class="small muted" style="min-height: 32px">Entrer mes heures (facultatif)</summary>
+      <div class="grid2" style="margin-top: 6px">
+        <label class="stack"><span class="small muted">Couché à</span><input type="time" bind:value={c.bedtime} /></label>
+        <label class="stack"><span class="small muted">Levé à</span><input type="time" bind:value={c.waketime} /></label>
+      </div>
+      {#if hours !== null}<div class="small muted">≈ {String(hours).replace('.', ',')} h</div>{/if}
+    </details>
   </div>
 
   {#each [['energy', 'Énergie', ['En forme', 'Normal', 'Épuisé']], ['soreness', 'Courbatures', ['Aucune', 'Un peu', 'Beaucoup']], ['stress', 'Stress', ['Bas', 'Moyen', 'Élevé']]] as const as [key, label, opts] (key)}
@@ -67,7 +69,7 @@
   {/each}
 
   <div class="stack">
-    <span class="label">Douleur (pas des courbatures) ou maladie ?</span>
+    <span class="label">Douleur ou malade ?</span>
     <div class="grid3">
       <button class="choice" class:on={!c.pain && !c.sick} onclick={() => { c.pain = false; c.sick = false; }}>Non</button>
       <button class="choice" class:on={c.pain} onclick={() => (c.pain = !c.pain)}>Douleur</button>

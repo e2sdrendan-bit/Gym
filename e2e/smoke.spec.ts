@@ -13,21 +13,21 @@ test('parcours complet : accueil → check-in → séance avec calibration → f
   await page.getByRole('button', { name: "C'est parti" }).click();
   await page.screenshot({ path: 'e2e/out/01-today.png' });
 
-  await page.getByRole('button', { name: /Check-in du matin/ }).click();
+  await page.getByRole('button', { name: /Comment ça va/ }).click();
   await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByText('Disponibilité : bonne')).toBeVisible();
+  await expect(page.getByText('Forme : bonne')).toBeVisible();
 
   await page.getByRole('button', { name: 'Commencer la séance' }).click();
   await expect(page.getByText('Presse à cuisses')).toBeVisible();
-  await expect(page.getByText('CALIBRATION')).toBeVisible();
+  await expect(page.getByText('ON CHERCHE TA CHARGE')).toBeVisible();
   await page.screenshot({ path: 'e2e/out/02-calibration.png' });
-  await page.getByRole('button', { name: 'Très facile' }).click();
-  await page.getByRole('button', { name: /parfait/ }).click();
-  await expect(page.getByText(/Série 2 sur 2/)).toBeVisible();
+  await page.getByRole('button', { name: 'Trop facile' }).click();
+  await page.getByRole('button', { name: /Parfait/ }).click();
+  await expect(page.getByText(/Série 2 \/ 2/)).toBeVisible();
   await page.screenshot({ path: 'e2e/out/03-workout.png' });
   await page.getByRole('button', { name: 'Passer', exact: true }).click();
-  await page.getByRole('button', { name: 'Valider la série' }).click();
-  await expect(page.getByText('Exercice terminé')).toBeVisible();
+  await page.getByRole('button', { name: 'Valider', exact: true }).click();
+  await expect(page.getByText(/Exercice terminé/)).toBeVisible();
   await page.getByRole('button', { name: 'Exercice suivant' }).click();
   await expect(page.getByText('Développé couché haltères')).toBeVisible();
 
