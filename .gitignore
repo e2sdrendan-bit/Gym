@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+*.local
+.pii-patterns
+e2e/out
+test-results
+playwright-report
+.DS_Store
