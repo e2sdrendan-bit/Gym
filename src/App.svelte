@@ -7,6 +7,7 @@
   import Today from './ui/screens/Today.svelte';
   import CheckIn from './ui/screens/CheckIn.svelte';
   import Bodyweight from './ui/screens/Bodyweight.svelte';
+  import Diagnostics from './ui/screens/Diagnostics.svelte';
   import Workout from './ui/screens/Workout.svelte';
   import Training from './ui/screens/Training.svelte';
   import Progress from './ui/screens/Progress.svelte';
@@ -39,6 +40,8 @@
   <CheckIn />
 {:else if app.overlay === 'bodyweight'}
   <Bodyweight />
+{:else if app.overlay === 'diagnostics'}
+  <Diagnostics />
 {:else}
   {#if app.tab === 'today'}<Today />
   {:else if app.tab === 'training'}<Training />

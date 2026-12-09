@@ -187,6 +187,11 @@
     <div class="small muted">Une photo n’est envoyée que si tu appuies sur « Analyser ». Avec le palier gratuit, Google peut utiliser ces photos pour améliorer ses produits.</div>
   </div>
 
+  <button class="card row" style="text-align: left" onclick={() => (app.overlay = 'diagnostics')}>
+    <div style="flex: 1"><div style="font-weight: 600">Vérifier mon iPhone</div><div class="small muted">Teste stockage, hors ligne, étiquettes, codes-barres… et prépare un rapport.</div></div>
+    <span aria-hidden="true">›</span>
+  </button>
+
   <div class="card small">
     <div class="label">À propos</div>
     <div>Tes données restent sur cet appareil. Seules exceptions, si tu les utilises : le numéro d’un code-barres (Open Food Facts) et la photo d’un repas que tu choisis d’analyser (Gemini).</div>

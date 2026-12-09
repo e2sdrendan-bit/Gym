@@ -1,7 +1,7 @@
 import type { Profile } from '../db/schema';
 
 export type Tab = 'today' | 'training' | 'nutrition' | 'progress' | 'profile';
-export type Overlay = null | 'checkin' | 'workout' | 'bodyweight';
+export type Overlay = null | 'checkin' | 'workout' | 'bodyweight' | 'diagnostics';
 
 class AppState {
   profile = $state<Profile | null>(null);

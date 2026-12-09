@@ -1,6 +1,8 @@
 # Recette sur un vrai iPhone (≈ 10 min, obligatoire à chaque version)
 
-Une version n'est « terminée » que lorsque toutes les cases sont cochées sur le téléphone réel.
+**Commence par Profil → « Vérifier mon iPhone » et envoie le rapport copié.**
+
+Une version n’est « terminée » que lorsque toutes les cases sont cochées sur le téléphone réel.
 
 - [ ] Installation : Safari → Partager → Sur l'écran d'accueil ; l'app s'ouvre en plein écran depuis l'icône.
 - [ ] Mise à jour : la bannière « Nouvelle version disponible » apparaît et fonctionne.

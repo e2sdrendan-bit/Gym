@@ -15,6 +15,7 @@
   let supps = $state<string[]>([]);
   let taken = $state<Set<string>>(new Set());
   let reviewReady = $state(false);
+  let diagNeeded = $state(false);
   let skipOpen = $state(false);
 
   $effect(() => {
@@ -22,6 +23,7 @@
     if (app.profile) todayPlan(app.profile).then((p) => (plan = p));
     body.activeSupplements().then((a) => (supps = a.filter((id) => SUPPLEMENT_BY_ID[id]?.trackable)));
     body.suppTaken(today()).then((t) => (taken = t));
+    repo.getKV<string>('diagDone').then((d) => (diagNeeded = !d));
     // Le lundi et le mardi : rappel du bilan de la semaine passée (s'il y a des données).
     const dow = new Date().getDay();
     if ((dow === 1 || dow === 2) && app.profile) repo.doneWorkouts().then((w) => (reviewReady = w.length > 0));
@@ -168,6 +170,10 @@
         <div class="small">{p.water >= 2500 ? '✓' : '○'} Eau</div>
       </div>
     </div>
+
+    {#if diagNeeded}
+      <button class="banner" style="text-align: left" onclick={() => (app.overlay = 'diagnostics')}><b>1re fois sur ce téléphone ? Vérifie-le (1 min) →</b></button>
+    {/if}
 
     <SodaCard />
 
